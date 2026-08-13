@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fieldnotes — A Journal of Craft &amp; Attention</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;0,9..144,600;0,9..144,700;1,9..144,450;1,9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17241C;
+    --ink-soft:#22352A;
+    --paper:#F1ECDF;
+    --paper-dim:#E4DCC8;
+    --paper-white:#F8F5EC;
+    --brass:#C98A3E;
+    --brass-deep:#A66B27;
+    --sage:#77937E;
+    --rust:#B4552F;
+    --line: rgba(23,36,28,0.16);
+    --shadow: 0 18px 40px -20px rgba(23,36,28,0.35);
+    --serif-display:'Fraunces', serif;
+    --serif-body:'Newsreader', serif;
+    --mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--serif-body);
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--brass); color:var(--paper-white);}
+  a{color:inherit;}
+  img{max-width:100%; display:block;}
+  button{font-family:inherit; cursor:pointer;}
+
+  /* ---------- texture ---------- */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:1;
+    opacity:0.05; mix-blend-mode:multiply;
+    background-image:radial-gradient(rgba(23,36,28,0.9) 0.6px, transparent 0.6px);
+    background-size:3px 3px;
+  }
+
+  /* ---------- top progress ---------- */
+  #progress{
+    position:fixed; top:0; left:0; height:3px; width:0%;
+    background:linear-gradient(90deg, var(--brass), var(--rust));
+    z-index:500; transition:width 0.1s linear;
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    background:rgba(241,236,223,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-wrap{
+    max-width:1180px; margin:0 auto; padding:18px 28px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo{
+    font-family:var(--serif-display); font-weight:600; font-size:1.35rem;
+    letter-spacing:0.01em; display:flex; align-items:center; gap:8px;
+  }
+  .logo .mark{ color:var(--brass); font-size:1.1rem; }
+  nav.links{ display:flex; align-items:center; gap:30px; }
+  nav.links button.navlink{
+    background:none; border:none; font-family:var(--mono); font-size:0.72rem;
+    letter-spacing:0.14em; text-transform:uppercase; color:var(--ink);
+    padding:6px 0; position:relative;
+  }
+  nav.links button.navlink::after{
+    content:''; position:absolute; left:0; bottom:0; height:1px; width:0;
+    background:var(--brass); transition:width 0.25s ease;
+  }
+  nav.links button.navlink:hover::after{ width:100%; }
+  .icon-btn{
+    background:none; border:1px solid var(--line); width:36px; height:36px;
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s ease;
+  }
+  .icon-btn:hover{ border-color:var(--brass); background:var(--paper-white); }
+  .subscribe-pill{
+    font-family:var(--mono); font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase;
+    background:var(--ink); color:var(--paper); border:none; padding:10px 18px;
+    border-radius:999px; transition:transform 0.2s ease, background 0.2s ease;
+  }
+  .subscribe-pill:hover{ background:var(--brass-deep); transform:translateY(-1px); }
+  .nav-right{ display:flex; align-items:center; gap:14px; }
+
+  /* ---------- hero ---------- */
+  .hero{
+    max-width:1180px; margin:0 auto; padding:80px 28px 60px;
+    display:grid; grid-template-columns:1.3fr 0.9fr; gap:60px; align-items:end;
+  }
+  .issue-tag{
+    font-family:var(--mono); font-size:0.72rem; letter-spacing:0.16em; text-transform:uppercase;
+    color:var(--sage); display:flex; align-items:center; gap:10px; margin-bottom:22px;
+  }
+  .issue-tag::before{ content:''; width:24px; height:1px; background:var(--sage); }
+  .hero h1{
+    font-family:var(--serif-display); font-weight:600; font-size:clamp(2.6rem, 5.2vw, 4.6rem);
+    line-height:1.03; letter-spacing:-0.01em; margin:0 0 26px;
+  }
+  .hero h1 em{ font-style:italic; color:var(--brass-deep); font-weight:450; }
+  .hero p.lede{
+    font-size:1.18rem; line-height:1.6; color:var(--ink-soft); max-width:46ch; margin:0;
+  }
+  .hero-underline{
+    display:inline-block; width:64px; height:3px; background:var(--brass); margin-top:28px;
+    transform-origin:left; animation:grow 1.4s ease 0.3s both;
+  }
+  @keyframes grow{ from{transform:scaleX(0);} to{transform:scaleX(1);} }
+
+  .specimen-card{
+    background:var(--paper-white); border:1px solid var(--line); border-radius:2px;
+    padding:26px 24px 22px; box-shadow:var(--shadow); position:relative; rotate:1.2deg;
+    transition:rotate 0.3s ease, transform 0.3s ease;
+  }
+  .specimen-card:hover{ rotate:0deg; transform:translateY(-3px); }
+  .specimen-card::before{
+    content:''; position:absolute; top:-6px; left:24px; width:10px; height:10px;
+    border-radius:50%; background:var(--brass); box-shadow:0 2px 4px rgba(0,0,0,0.25);
+  }
+  .specimen-label{
+    font-family:var(--mono); font-size:0.66rem; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--brass-deep); margin-bottom:10px; display:block;
+  }
+  .specimen-card h3{
+    font-family:var(--serif-display); font-size:1.3rem; font-weight:600; line-height:1.25; margin:0 0 10px;
+  }
+  .specimen-card p{ font-size:0.95rem; line-height:1.55; color:var(--ink-soft); margin:0 0 14px; }
+  .specimen-meta{
+    font-family:var(--mono); font-size:0.68rem; color:var(--sage); letter-spacing:0.04em;
+    display:flex; justify-content:space-between; border-top:1px dashed var(--line); padding-top:12px;
+  }
+
+  /* ---------- section headers ---------- */
+  .section-head{
+    max-width:1180px; margin:0 auto; padding:0 28px; display:flex; align-items:baseline;
+    justify-content:space-between; margin-top:100px; margin-bottom:36px; flex-wrap:wrap; gap:16px;
+  }
+  .section-head h2{
+    font-family:var(--serif-display); font-weight:600; font-size:1.9rem; margin:0; letter-spacing:-0.01em;
+  }
+  .section-head .eyebrow{
+    font-family:var(--mono); font-size:0.68rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--brass-deep);
+  }
+
+  /* ---------- filter chips ---------- */
+  .chips{
+    max-width:1180px; margin:0 auto 40px; padding:0 28px; display:flex; gap:10px; flex-wrap:wrap;
+  }
+  .chip{
+    font-family:var(--mono); font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase;
+    padding:8px 16px; border:1px solid var(--line); border-radius:999px; background:transparent;
+    color:var(--ink-soft); transition:all 0.2s ease;
+  }
+  .chip.active, .chip:hover{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+
+  /* ---------- grid ---------- */
+  .grid{
+    max-width:1180px; margin:0 auto; padding:0 28px 20px;
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:28px;
+  }
+  .card{
+    background:var(--paper-white); border:1px solid var(--line); padding:24px 22px;
+    position:relative; cursor:pointer; opacity:0; transform:translateY(18px);
+    transition:transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card.revealed{ animation:rise 0.6s ease forwards; }
+  @keyframes rise{ to{ opacity:1; transform:translateY(0); } }
+  .card:nth-child(odd){ rotate:-0.6deg; }
+  .card:nth-child(even){ rotate:0.6deg; }
+  .card:hover{ rotate:0deg; transform:translateY(-6px); box-shadow:var(--shadow); z-index:2; }
+  .card::before{
+    content:''; position:absolute; top:-5px; left:20px; width:9px; height:9px; border-radius:50%;
+    background:var(--sage);
+  }
+  .card .cat{
+    font-family:var(--mono); font-size:0.64rem; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--brass-deep); margin-bottom:12px; display:block;
+  }
+  .card h3{ font-family:var(--serif-display); font-size:1.28rem; font-weight:600; line-height:1.28; margin:0 0 10px; }
+  .card p{ font-size:0.93rem; line-height:1.55; color:var(--ink-soft); margin:0 0 18px; }
+  .card .meta{
+    font-family:var(--mono); font-size:0.66rem; color:var(--sage); display:flex; justify-content:space-between;
+    border-top:1px dashed var(--line); padding-top:12px;
+  }
+  .empty-state{
+    max-width:1180px; margin:0 auto; padding:60px 28px; text-align:center; color:var(--ink-soft);
+    font-family:var(--mono); font-size:0.85rem; letter-spacing:0.04em; display:none;
+  }
+
+  /* ---------- featured long read ---------- */
+  .featured{
+    max-width:1180px; margin:120px auto 0; padding:0 28px;
+    display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;
+  }
+  .featured .art{
+    background:var(--ink); color:var(--paper); padding:44px 38px; position:relative; min-height:340px;
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .featured .art::after{
+    content:''; position:absolute; inset:14px; border:1px solid rgba(241,236,223,0.25); pointer-events:none;
+  }
+  .featured .art .num{ font-family:var(--mono); font-size:0.7rem; letter-spacing:0.2em; color:var(--brass); }
+  .featured .art h3{ font-family:var(--serif-display); font-size:2rem; font-weight:600; line-height:1.15; margin:18px 0; }
+  .featured .art .quote{ font-style:italic; font-size:1.05rem; color:var(--paper-dim); line-height:1.5; }
+  .featured .copy .eyebrow{
+    font-family:var(--mono); font-size:0.68rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--brass-deep);
+    display:block; margin-bottom:16px;
+  }
+  .featured .copy p{ font-size:1.05rem; line-height:1.65; color:var(--ink-soft); margin:0 0 24px; }
+  .read-btn{
+    font-family:var(--mono); font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase;
+    background:none; border:1px solid var(--ink); padding:12px 22px; color:var(--ink);
+    display:inline-flex; align-items:center; gap:10px; transition:all 0.2s ease;
+  }
+  .read-btn:hover{ background:var(--ink); color:var(--paper); gap:16px; }
+
+  /* ---------- newsletter ---------- */
+  .newsletter{
+    background:var(--ink); color:var(--paper); margin-top:120px; padding:90px 28px;
+    background-image:radial-gradient(circle at 85% 20%, rgba(201,138,62,0.14), transparent 55%);
+  }
+  .nl-inner{ max-width:1180px; margin:0 auto; display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px; align-items:center; }
+  .nl-inner h2{ font-family:var(--serif-display); font-weight:600; font-size:2.4rem; line-height:1.1; margin:0 0 18px; }
+  .nl-inner p{ color:var(--paper-dim); line-height:1.6; max-width:44ch; margin:0; }
+  form.nl-form{ display:flex; gap:0; border-bottom:1px solid rgba(241,236,223,0.4); padding-bottom:14px; }
+  form.nl-form input{
+    flex:1; background:none; border:none; color:var(--paper); font-family:var(--serif-body);
+    font-size:1.1rem; outline:none; padding:8px 0;
+  }
+  form.nl-form input::placeholder{ color:rgba(241,236,223,0.45); }
+  form.nl-form button{
+    background:none; border:none; color:var(--brass); font-family:var(--mono); font-size:0.72rem;
+    letter-spacing:0.1em; text-transform:uppercase; white-space:nowrap;
+  }
+  .nl-note{ font-family:var(--mono); font-size:0.65rem; color:var(--sage); margin-top:14px; letter-spacing:0.03em; }
+  .nl-form.ok input, .nl-form.ok button{ display:none; }
+  .nl-success{ display:none; font-family:var(--mono); font-size:0.85rem; color:var(--brass); }
+  .nl-form.ok + .nl-note .nl-success, .nl-success.show{ display:block; }
+
+  /* ---------- about ---------- */
+  #about{ max-width:820px; margin:120px auto 0; padding:0 28px; }
+  #about h2{ font-family:var(--serif-display); font-weight:600; font-size:2rem; margin:0 0 22px; }
+  #about p{ font-size:1.08rem; line-height:1.7; color:var(--ink-soft); margin:0 0 20px; }
+  #about .sig{ font-family:var(--serif-display); font-style:italic; font-size:1.2rem; color:var(--brass-deep); margin-top:30px; }
+
+  /* ---------- footer ---------- */
+  footer{ border-top:1px solid var(--line); margin-top:120px; padding:40px 28px 50px; }
+  .footer-inner{
+    max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; align-items:flex-end;
+    flex-wrap:wrap; gap:20px;
+  }
+  .colophon{ font-family:var(--mono); font-size:0.68rem; color:var(--sage); line-height:1.7; max-width:40ch; }
+  .to-top{
+    font-family:var(--mono); font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase;
+    background:none; border:1px solid var(--line); padding:10px 16px; color:var(--ink);
+  }
+  .to-top:hover{ border-color:var(--brass); }
+
+  /* ---------- search overlay ---------- */
+  .search-overlay{
+    position:fixed; inset:0; background:rgba(23,36,28,0.96); z-index:400;
+    display:flex; flex-direction:column; align-items:center; padding-top:120px;
+    opacity:0; pointer-events:none; transition:opacity 0.3s ease;
+  }
+  .search-overlay.open{ opacity:1; pointer-events:all; }
+  .search-overlay input{
+    width:min(640px, 86vw); background:none; border:none; border-bottom:1px solid rgba(241,236,223,0.4);
+    color:var(--paper); font-family:var(--serif-display); font-size:2rem; padding:14px 4px; outline:none;
+  }
+  .search-overlay input::placeholder{ color:rgba(241,236,223,0.4); }
+  .search-close{
+    position:absolute; top:26px; right:32px; background:none; border:none; color:var(--paper);
+    font-family:var(--mono); font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase;
+  }
+  .search-results{ width:min(640px, 86vw); margin-top:30px; max-height:50vh; overflow-y:auto; }
+  .search-results .sr-item{
+    padding:16px 4px; border-bottom:1px solid rgba(241,236,223,0.12); cursor:pointer;
+  }
+  .search-results .sr-item .sr-cat{ font-family:var(--mono); font-size:0.62rem; color:var(--brass); text-transform:uppercase; letter-spacing:0.12em;}
+  .search-results .sr-item h4{ font-family:var(--serif-display); color:var(--paper); font-size:1.15rem; margin:6px 0 0; font-weight:500; }
+  .search-hint{ font-family:var(--mono); color:rgba(241,236,223,0.4); font-size:0.75rem; margin-top:30px; }
+
+  /* ---------- reader ---------- */
+  #view-reader{ display:none; }
+  .reader-wrap{ max-width:760px; margin:0 auto; padding:60px 28px 120px; }
+  .back-btn{
+    font-family:var(--mono); font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase;
+    background:none; border:none; color:var(--sage); display:flex; align-items:center; gap:8px; margin-bottom:44px;
+  }
+  .back-btn:hover{ color:var(--brass-deep); }
+  .reader-cat{
+    font-family:var(--mono); font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--brass-deep);
+  }
+  .reader-wrap h1{
+    font-family:var(--serif-display); font-weight:600; font-size:clamp(2.1rem,4.5vw,3.1rem);
+    line-height:1.1; margin:16px 0 22px;
+  }
+  .reader-meta{
+    font-family:var(--mono); font-size:0.72rem; color:var(--sage); display:flex; gap:18px;
+    border-top:1px dashed var(--line); border-bottom:1px dashed var(--line); padding:16px 0; margin-bottom:44px;
+  }
+  .para-row{ display:grid; grid-template-columns:1fr; column-gap:40px; }
+  .para-row p.body-text{
+    font-size:1.16rem; line-height:1.8; color:var(--ink); margin:0 0 26px;
+  }
+  .para-row .note{
+    font-family:var(--mono); font-size:0.76rem; line-height:1.6; color:var(--sage);
+    border-left:1px dotted var(--brass); padding-left:14px; margin:0 0 26px 0;
+  }
+  .reader-wrap .first p.body-text:first-of-type::first-letter{
+    font-family:var(--serif-display); font-weight:600; font-size:3.6rem; float:left; line-height:0.8;
+    padding:8px 10px 0 0; color:var(--brass-deep);
+  }
+  blockquote.pull{
+    font-family:var(--serif-display); font-style:italic; font-weight:450; font-size:1.65rem; line-height:1.4;
+    color:var(--ink-soft); border-left:3px solid var(--brass); padding:6px 0 6px 26px; margin:44px 0;
+  }
+  .author-card{
+    margin-top:60px; padding:26px; background:var(--paper-white); border:1px solid var(--line);
+    display:flex; gap:18px; align-items:flex-start;
+  }
+  .author-avatar{
+    width:48px; height:48px; border-radius:50%; background:var(--sage); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-family:var(--serif-display); color:var(--paper-white); font-weight:600;
+  }
+  .author-card h4{ margin:0 0 6px; font-family:var(--serif-display); font-size:1.05rem; }
+  .author-card p{ margin:0; font-size:0.92rem; color:var(--ink-soft); line-height:1.5; }
+  .related{ margin-top:70px; }
+  .related h3{ font-family:var(--mono); font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--brass-deep); margin-bottom:20px; }
+  .related-list{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .related-list .rcard{ border-top:1px solid var(--line); padding-top:14px; cursor:pointer; }
+  .related-list .rcard span{ font-family:var(--mono); font-size:0.62rem; color:var(--sage); text-transform:uppercase; }
+  .related-list .rcard h4{ font-family:var(--serif-display); font-size:1.05rem; margin:6px 0 0; font-weight:500; }
+
+  @media (min-width:900px){
+    .para-row.noted{ grid-template-columns:1fr 200px; }
+    .para-row.noted .note{ margin-top:2px; }
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){
+    .hero{ grid-template-columns:1fr; }
+    .grid{ grid-template-columns:repeat(2, 1fr); }
+    .featured{ grid-template-columns:1fr; }
+    .nl-inner{ grid-template-columns:1fr; }
+    nav.links{ display:none; }
+  }
+  @media (max-width:600px){
+    .grid{ grid-template-columns:1fr; }
+    .related-list{ grid-template-columns:1fr; }
+    .nav-wrap{ padding:14px 18px; }
+  }
+
+  /* reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+    html{ scroll-behavior:auto; }
+  }
+
+  :focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div id="progress"></div>
+
+<header>
+  <div class="nav-wrap">
+    <div class="logo"><span class="mark">⁘</span> Fieldnotes</div>
+    <nav class="links">
+      <button class="navlink" data-scroll="grid-section">Index</button>
+      <button class="navlink" data-scroll="about">About</button>
+    </nav>
+    <div class="nav-right">
+      <button class="icon-btn" id="search-toggle" aria-label="Search" title="Search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button class="subscribe-pill" data-scroll="newsletter">Subscribe</button>
+    </div>
+  </div>
+</header>
+
+<main id="view-home">
+
+  <section class="hero">
+    <div>
+      <div class="issue-tag">Issue No. 24 — August 2026</div>
+      <h1>Notes from a <em>slower</em> internet.</h1>
+      <p class="lede">Fieldnotes is a journal about craft, technology, and the discipline of paying attention — kept by people who still believe things are worth making well.</p>
+      <span class="hero-underline"></span>
+    </div>
+    <div class="specimen-card" id="hero-specimen"></div>
+  </section>
+
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Latest entries</div>
+      <h2>Field Notes</h2>
+    </div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="grid" id="grid-section"></div>
+  <p class="empty-state" id="empty-state">No entries found in this specimen drawer.</p>
+
+  <section class="featured" id="featured-section"></section>
+
+  <section class="newsletter" id="newsletter">
+    <div class="nl-inner">
+      <div>
+        <h2>The field journal,<br>once a fortnight.</h2>
+        <p>Long-form notes on craft and attention, delivered without urgency. No algorithms, no push notifications — just a letter, when there's something worth saying.</p>
+      </div>
+      <div>
+        <form class="nl-form" id="nl-form">
+          <input type="email" placeholder="your@email.com" required aria-label="Email address">
+          <button type="submit">Subscribe →</button>
+        </form>
+        <p class="nl-note" id="nl-note">Issued twice monthly. Unsubscribe in one click, anytime.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="eyebrow" style="font-family:var(--mono); font-size:0.68rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--brass-deep); margin-bottom:16px;">About the journal</div>
+    <h2>Kept slowly, on purpose.</h2>
+    <p>Fieldnotes began as an actual notebook — the kind carried in a coat pocket, filled with half-formed thoughts about why some things last and others don't. It became this instead: a small journal for essays on craft, technology, and the quality of attention we bring to both.</p>
+    <p>We publish rarely and edit carefully. There is no push notification urgent enough to interrupt a good sentence, and no metric that measures whether an afternoon was well spent. We're more interested in those questions than in growth.</p>
+    <p class="sig">— The Fieldnotes editors</p>
+  </section>
+
+</main>
+
+<main id="view-reader">
+  <div class="reader-wrap" id="reader-content"></div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="colophon">
+      Set in Fraunces, Newsreader &amp; IBM Plex Mono.<br>
+      Printed digitally, read slowly.<br>
+      © 2026 Fieldnotes Journal.
+    </div>
+    <button class="to-top" id="to-top">Back to top ↑</button>
+  </div>
+</footer>
+
+<div class="search-overlay" id="search-overlay">
+  <button class="search-close" id="search-close">Close ✕</button>
+  <input type="text" id="search-input" placeholder="Search the archive…" autocomplete="off">
+  <div class="search-results" id="search-results"></div>
+  <p class="search-hint" id="search-hint">Try “attention”, “software”, or a category name.</p>
+</div>
+
+<script>
+/* ---------------- data ---------------- */
+const ARTICLES = [
+  {
+    id:'bookbinder-hands',
+    category:'Craft',
+    title:"The Patience of a Bookbinder's Hands",
+    excerpt:"What twelve years at a binding bench taught one craftsman about the difference between finishing a task and finishing it well.",
+    author:'Mira Okafor', authorInitials:'MO', date:'Aug 3, 2026', readTime:'7 min',
+    quote:"A book that will be opened a thousand times is not made the same way as one that will be opened once.",
+    authorBio:'Mira writes on material culture and the trades. She apprenticed as a bookbinder before turning to writing full time.',
+    body:[
+      {text:"The first thing Adaeze Nwosu taught her apprentices was how to wait. Not literally — the glue does have a working time, and paste does skin over if you leave it — but she wanted them to understand that a bound book is the sum of a hundred small pauses, each one placed exactly where the material demanded it, not where the clock did."},
+      {text:"Her workshop, tucked behind a print shop in Lagos, still runs on the same rhythm it did when she started thirty years ago. Boards are cut, corners are pared, spines are rounded and backed by hand, each step separated from the next by whatever drying time the glue requires. A machine could compress this into an afternoon. Adaeze takes a week, sometimes two.", note:"Most commercial binderies now use hot-melt adhesive, which sets in under a minute."},
+      {text:"What she is protecting, she says, isn't tradition for its own sake. It's a particular kind of attentiveness that speed makes impossible — the ability to feel, through your fingertips, exactly how much pressure a signature can take before the thread cuts through the paper. That knowledge doesn't transfer through instruction. It has to be earned, page by page, mistake by mistake."},
+      {text:"There is a temptation, in any craft, to mistake efficiency for mastery. Adaeze's apprentices arrive already fluent in the language of optimization — batch this, automate that — and she spends their first year gently, insistently, undoing it. Not because faster is always wrong, but because some kinds of quality only appear on the far side of patience."},
+      {text:"A book bound properly, she likes to say, will outlive the person who made it. That's not a metaphor. It's a specification.", note:"Her own workshop still repairs bindings from the 1920s, most of them still structurally sound."}
+    ]
+  },
+  {
+    id:'cooper-pressure',
+    category:'Craft',
+    title:"What a Cooper Knows About Pressure",
+    excerpt:"Barrel-making is an argument between wood and water, conducted almost entirely without words. A visit to one of the last coopers still working by hand.",
+    author:'Tomas Vale', authorInitials:'TV', date:'Jul 21, 2026', readTime:'6 min',
+    quote:"Every stave is negotiating with every other stave, and the cooper's job is just to referee.",
+    authorBio:'Tomas covers manufacturing and the built environment. He previously worked as a structural engineer.',
+    body:[
+      {text:"A wine barrel holds together through geometry, not glue. Each stave is cut at a precise angle so that when the iron hoops are driven down, the whole structure clenches into a form that water — and later wine — cannot escape. There is no adhesive anywhere in a traditional barrel. There doesn't need to be."},
+      {text:"Etienne Rocher has been making them for twenty-six years, in a cooperage outside Burgundy that still fires its barrels over open oak-chip flames rather than gas. The toasting stage, he explains, is where the barrel decides what kind of wine it will eventually help create — how much vanillin, how much char, how much of the tree's own memory gets folded into the final product.", note:"Toasting levels typically range from 'light' to 'heavy plus', each imparting a different flavor profile."},
+      {text:"What struck me watching him work wasn't the fire, though it is dramatic. It was the total absence of measurement. No calipers, no angle gauges. He reads the wood by eye and by the sound it makes when tapped, adjusting each stave's bevel by feel until the barrel wants to close on its own."},
+      {text:"That intuition, he told me, took about a decade to build and will take his hands with him when he retires — none of his three children want the trade, and the handful of apprentices who pass through rarely stay past their second winter. The work is cold, the hours are long, and the pay does not reflect the skill required."},
+      {text:"Still, he keeps at it, one barrel a day, because he has not yet found a version of the job that interests him more than getting the bevel exactly right."}
+    ]
+  },
+  {
+    id:'interface-disappears',
+    category:'Technology',
+    title:"The Interface That Disappears",
+    excerpt:"The best-designed tools are the ones you stop noticing. An argument for building software that gets out of the way — and why we keep failing to.",
+    author:'Priya Raman', authorInitials:'PR', date:'Aug 8, 2026', readTime:'9 min',
+    quote:"Every notification is a small argument that your attention belongs to someone else.",
+    authorBio:'Priya designs software interfaces and writes about the ethics of attention. She previously led design at two consumer startups.',
+    featured:true,
+    body:[
+      {text:"There is a particular kind of software that you only remember using once you've stopped. A good text editor. A well-made kitchen timer. A calendar that simply shows you the day. These tools share a quality that's difficult to design for and easy to erode: they disappear into the task."},
+      {text:"Most modern software does the opposite. It works hard to be remembered — through badges, sounds, motion, color — because the business model behind it depends on your returning, not on your finishing. The interface's job quietly shifts from serving the task to serving the metric.", note:"This pattern is sometimes called 'engagement design' inside the industry that practices it."},
+      {text:"I don't think this happened through malice, mostly. It happened through incentive. A team measured on daily active users will, gradually and without any single bad decision, build a product that maximizes daily active use — even when the user's actual goal was to finish something and leave."},
+      {text:"The alternative isn't nostalgia for plainer software. It's a different question asked at every design decision: does this feature help someone complete what they came here to do, or does it exist to bring them back? Both are legitimate goals for a business. Only one of them is a legitimate goal for a tool."},
+      {text:"A handful of studios have started building the other way — software that is quietly, deliberately less sticky. Journaling apps with no streaks. Browsers with no infinite scroll. They tend to be smaller, slower-growing, and often more expensive, because the economics of respecting someone's attention rarely scale as fast as the economics of capturing it."},
+      {text:"But they exist, and using one is a strange, almost startling experience the first time — like a room where nobody is trying to sell you anything. That feeling, more than any feature list, is the actual product.", note:"A useful test: would you be comfortable if the app told you, honestly, how it made money?"}
+    ]
+  },
+  {
+    id:'slow-software',
+    category:'Technology',
+    title:'Notes on Building Slow Software',
+    excerpt:'A small team spent three years building a tool with almost no features. Here is what they learned about restraint as a design strategy.',
+    author:'Priya Raman', authorInitials:'PR', date:'Jun 30, 2026', readTime:'8 min',
+    quote:"The hardest part of the project wasn't building the feature. It was defending the decision not to.",
+    authorBio:'Priya designs software interfaces and writes about the ethics of attention. She previously led design at two consumer startups.',
+    body:[
+      {text:"When the team behind the note-taking tool Corvid started, their spec document was two pages long, and one full page was a list of things they had decided not to build: no collaboration, no mobile push, no AI summarization, no public sharing links."},
+      {text:"Three years later the product still doesn't have most of those things, and the team says that's the point. Every feature request gets weighed against a single question: does this make the software quieter or louder? Louder features get archived, sometimes for years, until someone can argue convincingly that they belong."},
+      {text:"This is a genuinely difficult way to run a product team, because it removes the easiest signal of progress — shipped features — and replaces it with something much harder to measure: whether people trust the tool enough to keep their most important thoughts in it.", note:"Corvid has shipped roughly one major feature per year since launch."},
+      {text:"The founders describe their design process as closer to editing than building. Most sessions start with a working prototype and end with something smaller than what they started with, the extra affordances cut away like a sculptor removing stone."},
+      {text:"It's not a strategy that works for every product, and the team is candid that it has cost them growth — investors, in particular, tend to be uneasy with a roadmap built around restraint. But their users, a small and unusually loyal group, describe the software the way you'd describe a good notebook: reliable, unobtrusive, and entirely theirs."}
+    ]
+  },
+  {
+    id:'one-thing-at-a-time',
+    category:'Attention',
+    title:'On Reading One Thing at a Time',
+    excerpt:'A modest defense of monotasking, drawn from a year spent reading exactly one book, on paper, with no other tabs open.',
+    author:'Jonas Ferreira', authorInitials:'JF', date:'Jul 14, 2026', readTime:'5 min',
+    quote:"I hadn't realized how much of reading I had already outsourced to skimming.",
+    authorBio:'Jonas writes essays on attention, memory, and the reading life. He teaches at a small liberal-arts college.',
+    body:[
+      {text:"For one year, I gave myself a rule: one physical book at a time, no phone in the room, no second tab. It sounds like a minor austerity. It turned out to be one of the harder disciplines I've kept."},
+      {text:"The first difficulty wasn't distraction, exactly — it was noticing how automatic the reach for a phone had become, a reflex triggered by nothing in particular, certainly not by boredom. My hand moved before any thought did.", note:"Studies on habit formation suggest cues like this can form in as little as a few weeks."},
+      {text:"What surprised me more was what happened to my reading itself. Without the option to skim ahead or look something up mid-paragraph, I found myself sitting with confusion longer than I was used to — letting a difficult sentence stay difficult for a page or two before it resolved, rather than immediately reaching for a shortcut."},
+      {text:"That patience, it turns out, is a skill, and like most skills it had atrophied from disuse. By the end of the year it had come back, unevenly, the way a muscle does. I don't think the rule made me smarter. I think it gave a slower kind of attention room to exist again, which is a different thing, and possibly a rarer one."}
+    ]
+  },
+  {
+    id:'empty-afternoon',
+    category:'Attention',
+    title:'The Discipline of an Empty Afternoon',
+    excerpt:'Unstructured time has become almost impossible to schedule. On the strange effort required to protect doing nothing in particular.',
+    author:'Jonas Ferreira', authorInitials:'JF', date:'May 22, 2026', readTime:'6 min',
+    quote:"An empty afternoon is not a gap in the schedule. It is the schedule working correctly.",
+    authorBio:'Jonas writes essays on attention, memory, and the reading life. He teaches at a small liberal-arts college.',
+    body:[
+      {text:"There's a particular kind of guilt that arrives around the third hour of doing nothing — not sleeping, not resting exactly, just sitting somewhere with no task attached. Most people I know resolve it quickly, by finding something to do. Increasingly, I try not to."},
+      {text:"Unstructured time has a bad reputation it doesn't entirely deserve. It gets filed under laziness, or procrastination, or — worse — 'self-care,' a label that quietly re-productivizes rest by insisting it serves some future output. But some of the best thinking I've done has happened during hours that had no purpose attached to them at all."},
+      {text:"Protecting that time now takes actual effort, which is a strange inversion. It used to be the default state a life fell into when nothing else was scheduled. Now it has to be defended against calendar invites, notifications, and a general cultural sense that time without output is time wasted.", note:"One study found the average adult checks their phone over 90 times a day."},
+      {text:"I've started blocking empty afternoons on my calendar, labeled honestly as 'nothing.' It feels absurd to schedule unstructured time. It also, so far, seems to be the only way I actually get any."}
+    ]
+  },
+  {
+    id:'letter-unfinished-work',
+    category:'Correspondence',
+    title:'A Letter on Unfinished Work',
+    excerpt:'A reply to a reader who asked what to do with a decade of half-finished projects. On abandonment, and what it actually costs.',
+    author:'The Editors', authorInitials:'FN', date:'Jun 9, 2026', readTime:'4 min',
+    quote:"Not every unfinished thing is a failure. Some of them were just questions you finished asking.",
+    authorBio:'Fieldnotes runs an occasional correspondence column, answering reader letters on craft, work, and attention.',
+    body:[
+      {text:"You wrote that you have eleven notebooks of half-finished projects going back nine years, and that looking at the shelf makes you feel like a person who doesn't finish things. I want to push back gently on that reading."},
+      {text:"A project abandoned after real effort isn't the same as a project never attempted. Somewhere in each of those eleven notebooks is a version of you who learned something specific — a technique, a limitation, a question that turned out not to be the right one — and then, correctly, moved on. That's not failure. That's how most real learning actually happens.", note:"Very few finished works survive in the form they were first imagined."},
+      {text:"The shelf feels like evidence against you because our culture is oddly insistent that unfinished equals wasted, when a great deal of skill is actually built in exactly this way — sideways, through attempts that don't complete themselves, each one teaching you something the last one couldn't."},
+      {text:"Keep the notebooks. But maybe stop reading them as a list of failures and start reading them as a record of a decade spent finding out, project by project, what you actually wanted to make."}
+    ]
+  },
+  {
+    id:'letter-notebooks',
+    category:'Correspondence',
+    title:'Reply to a Reader, on Notebooks',
+    excerpt:'A reader asked how we choose which notebook to use for which kind of thought. The answer turned out to be less precious than expected.',
+    author:'The Editors', authorInitials:'FN', date:'Apr 30, 2026', readTime:'3 min',
+    quote:"The notebook doesn't make the thought better. It just makes it more likely to happen at all.",
+    authorBio:'Fieldnotes runs an occasional correspondence column, answering reader letters on craft, work, and attention.',
+    body:[
+      {text:"You asked whether we have a system — a particular notebook for ideas, another for drafts, a third for lists — and whether that system is something you should adopt. The honest answer is that the system matters far less than the habit of reaching for something, anything, when a thought arrives."},
+      {text:"Most of the ritual around notebooks — the right paper, the right pen, the right cover — is genuinely pleasant, and also genuinely optional. What isn't optional is having something within reach in the ten seconds before a half-formed idea dissolves back into the general noise of the day.", note:"Working memory typically holds a new thought for under a minute without reinforcement."},
+      {text:"So: use whichever notebook you actually enjoy opening. The enjoyment isn't vanity, it's function — you're far more likely to reach for a notebook you like than one you merely respect. Everything after that is decoration."}
+    ]
+  }
+];
+
+const CATEGORIES = ['All','Craft','Technology','Attention','Correspondence'];
+let activeCategory = 'All';
+
+/* ---------------- render: hero specimen ---------------- */
+function renderHeroSpecimen(){
+  const a = ARTICLES.find(x=>x.featured) || ARTICLES[0];
+  document.getElementById('hero-specimen').innerHTML = `
+    <span class="specimen-label">Currently reading — ${a.category}</span>
+    <h3>${a.title}</h3>
+    <p>${a.excerpt}</p>
+    <div class="specimen-meta"><span>${a.author}</span><span>${a.readTime}</span></div>
+  `;
+  document.getElementById('hero-specimen').addEventListener('click', ()=>openArticle(a.id));
+}
+
+/* ---------------- render: chips ---------------- */
+function renderChips(){
+  const wrap = document.getElementById('chips');
+  wrap.innerHTML = CATEGORIES.map(c=>`<button class="chip ${c===activeCategory?'active':''}" data-cat="${c}">${c}</button>`).join('');
+  wrap.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      activeCategory = chip.dataset.cat;
+      renderChips();
+      renderGrid();
+    });
+  });
+}
+
+/* ---------------- render: grid ---------------- */
+function renderGrid(){
+  const grid = document.getElementById('grid-section');
+  const list = activeCategory==='All' ? ARTICLES : ARTICLES.filter(a=>a.category===activeCategory);
+  document.getElementById('empty-state').style.display = list.length ? 'none' : 'block';
+  grid.innerHTML = list.map(a=>`
+    <article class="card" data-id="${a.id}">
+      <span class="cat">${a.category}</span>
+      <h3>${a.title}</h3>
+      <p>${a.excerpt}</p>
+      <div class="meta"><span>${a.author}</span><span>${a.date} · ${a.readTime}</span></div>
+    </article>
+  `).join('');
+  grid.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('click', ()=>openArticle(card.dataset.id));
+  });
+  observeReveal();
+}
+
+/* ---------------- render: featured ---------------- */
+function renderFeatured(){
+  const a = ARTICLES.find(x=>x.featured) || ARTICLES[0];
+  document.getElementById('featured-section').innerHTML = `
+    <div class="art">
+      <div>
+        <div class="num">Long Read — ${a.category}</div>
+        <h3>${a.title}</h3>
+      </div>
+      <p class="quote">"${a.quote}"</p>
+    </div>
+    <div class="copy">
+      <span class="eyebrow">Featured this issue</span>
+      <p>${a.excerpt}</p>
+      <button class="read-btn" id="featured-read-btn">Read the essay →</button>
+    </div>
+  `;
+  document.getElementById('featured-read-btn').addEventListener('click', ()=>openArticle(a.id));
+}
+
+/* ---------------- reveal on scroll ---------------- */
+function observeReveal(){
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('revealed'); io.unobserve(e.target); }
+    });
+  }, {threshold:0.12});
+  document.querySelectorAll('.card:not(.revealed)').forEach(c=>io.observe(c));
+}
+
+/* ---------------- reader view ---------------- */
+function openArticle(id){
+  const a = ARTICLES.find(x=>x.id===id);
+  if(!a) return;
+  const related = ARTICLES.filter(x=>x.category===a.category && x.id!==a.id).slice(0,2);
+  const initials = a.author.split(' ').map(w=>w[0]).join('').slice(0,2);
+
+  const bodyHtml = a.body.map((p,i)=>{
+    const noted = p.note ? 'noted' : '';
+    return `
+      <div class="para-row ${noted} ${i===0?'first':''}">
+        <p class="body-text">${p.text}</p>
+        ${p.note ? `<div class="note">${p.note}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('reader-content').innerHTML = `
+    <button class="back-btn" id="back-btn">← Back to index</button>
+    <div class="reader-cat">${a.category}</div>
+    <h1>${a.title}</h1>
+    <div class="reader-meta">
+      <span>${a.author}</span><span>${a.date}</span><span>${a.readTime} read</span>
+    </div>
+    <div class="reader-body first">${bodyHtml}</div>
+    <blockquote class="pull">${a.quote}</blockquote>
+    <div class="author-card">
+      <div class="author-avatar">${initials}</div>
+      <div><h4>${a.author}</h4><p>${a.authorBio}</p></div>
+    </div>
+    ${related.length ? `
+    <div class="related">
+      <h3>More in ${a.category}</h3>
+      <div class="related-list">
+        ${related.map(r=>`
+          <div class="rcard" data-id="${r.id}">
+            <span>${r.readTime}</span>
+            <h4>${r.title}</h4>
+          </div>`).join('')}
+      </div>
+    </div>` : ''}
+  `;
+
+  document.getElementById('back-btn').addEventListener('click', closeArticle);
+  document.querySelectorAll('.rcard').forEach(c=>c.addEventListener('click', ()=>openArticle(c.dataset.id)));
+
+  document.getElementById('view-home').style.display = 'none';
+  document.getElementById('view-reader').style.display = 'block';
+  document.querySelector('footer').style.display = 'none';
+  window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+  closeSearch();
+}
+
+function closeArticle(){
+  document.getElementById('view-reader').style.display = 'none';
+  document.getElementById('view-home').style.display = 'block';
+  document.querySelector('footer').style.display = 'block';
+  document.getElementById('progress').style.width = '0%';
+}
+
+/* ---------------- reading progress ---------------- */
+window.addEventListener('scroll', ()=>{
+  if(document.getElementById('view-reader').style.display !== 'block') return;
+  const doc = document.documentElement;
+  const scrolled = doc.scrollTop;
+  const height = doc.scrollHeight - doc.clientHeight;
+  const pct = height > 0 ? (scrolled/height)*100 : 0;
+  document.getElementById('progress').style.width = pct + '%';
+});
+
+/* ---------------- nav scroll ---------------- */
+document.querySelectorAll('[data-scroll]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    closeArticle();
+    setTimeout(()=>{
+      document.getElementById(btn.dataset.scroll)?.scrollIntoView({behavior:'smooth'});
+    }, 10);
+  });
+});
+
+document.getElementById('to-top').addEventListener('click', ()=>{
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+/* ---------------- search ---------------- */
+const overlay = document.getElementById('search-overlay');
+const searchInput = document.getElementById('search-input');
+function openSearch(){
+  overlay.classList.add('open');
+  setTimeout(()=>searchInput.focus(), 100);
+}
+function closeSearch(){
+  overlay.classList.remove('open');
+  searchInput.value='';
+  document.getElementById('search-results').innerHTML='';
+  document.getElementById('search-hint').style.display='block';
+}
+document.getElementById('search-toggle').addEventListener('click', openSearch);
+document.getElementById('search-close').addEventListener('click', closeSearch);
+document.addEventListener('keydown', (e)=>{
+  if(e.key === '/' && document.activeElement.tagName !== 'INPUT'){ e.preventDefault(); openSearch(); }
+  if(e.key === 'Escape') closeSearch();
+});
+searchInput.addEventListener('input', ()=>{
+  const q = searchInput.value.trim().toLowerCase();
+  const results = document.getElementById('search-results');
+  document.getElementById('search-hint').style.display = q ? 'none' : 'block';
+  if(!q){ results.innerHTML=''; return; }
+  const matches = ARTICLES.filter(a =>
+    a.title.toLowerCase().includes(q) ||
+    a.category.toLowerCase().includes(q) ||
+    a.excerpt.toLowerCase().includes(q)
+  );
+  results.innerHTML = matches.length ? matches.map(a=>`
+    <div class="sr-item" data-id="${a.id}">
+      <span class="sr-cat">${a.category}</span>
+      <h4>${a.title}</h4>
+    </div>
+  `).join('') : `<p style="font-family:var(--mono); color:rgba(241,236,223,0.5); font-size:0.85rem;">No entries match “${q}”.</p>`;
+  results.querySelectorAll('.sr-item').forEach(item=>{
+    item.addEventListener('click', ()=>openArticle(item.dataset.id));
+  });
+});
+
+/* ---------------- newsletter form ---------------- */
+document.getElementById('nl-form').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  document.getElementById('nl-note').textContent = 'You\'re on the list. First letter arrives with the next issue.';
+  e.target.reset();
+  e.target.querySelector('button').textContent = 'Subscribed ✓';
+});
+
+/* ---------------- init ---------------- */
+renderHeroSpecimen();
+renderChips();
+renderGrid();
+renderFeatured();
+</script>
+</body>
+</html>
